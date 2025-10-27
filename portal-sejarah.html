@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portal Sejarah - Demo</title>
+  <style>
+    :root{--primary:#007bff;--bg:#eaf3ff;--card:#fff;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial; margin:0;background:var(--bg);display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .app{width:960px;max-width:96%;background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.08);overflow:hidden}
+    header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(90deg,var(--primary),#0056d6);color:#fff}
+    header h1{margin:0;font-size:18px}
+    nav a{color:#fff;margin-left:12px;text-decoration:none;font-weight:600;cursor:pointer}
+    .wrap{display:flex;gap:20px;padding:24px}
+    .pane{flex:1;min-width:260px}
+    .card{background:#fbfbff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(3,10,40,0.03)}
+    .form input,.form textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #e0e6f0;border-radius:8px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-weight:700;cursor:pointer}
+    .link{color:var(--primary);cursor:pointer;text-decoration:underline}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border:1px solid #e8eefc;padding:8px;text-align:left;font-size:13px}
+    th{background:var(--primary);color:#fff}
+    .server-status{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#e6fff0;color:#046b2a;font-weight:600}
+    .status-dot{width:10px;height:10px;border-radius:50%}
+    .status-online{background:#00b74a}
+    .status-offline{background:#ff3860}
+    footer{padding:12px 18px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:800px){.wrap{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <h1 id="portalTitle">🌐 Portal Sejarah</h1>
+      <div id="topMenu">
+        <a onclick="showContent('home')">Home</a>
+        <a onclick="showContent('profile')">Profile</a>
+        <a onclick="showContent('tanya')">Tanya</a>
+        <a onclick="showContent('settings')">Settings</a>
+        <a onclick="logout()">Logout</a>
+      </div>
+    </header>
+
+    <!-- Login / Signup -->
+    <div id="authArea" style="padding:28px">
+      <div style="max-width:720px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap;justify-content:center">
+        <div class="card" style="flex:1;min-width:260px">
+          <h2 style="margin:0 0 8px">Masuk</h2>
+          <div class="form">
+            <input id="username" placeholder="Username or Email" />
+            <input id="password" type="password" placeholder="Password" />
+            <button class="btn" onclick="login()">Log In</button>
+            <p style="margin-top:10px">Belum punya akun? <span class="link" onclick="showSignUp()">Daftar</span></p>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1;min-width:260px">
+          <h2 style="margin:0 0 8px">Daftar (Member)</h2>
+          <div class="form">
+            <input id="newUsername" placeholder="Username" />
+            <input id="newEmail" placeholder="Email" />
+            <input id="newPassword" type="password" placeholder="Password" />
+            <button class="btn" onclick="signUp()">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div id="main-page" style="display:none;padding:20px">
+      <div class="wrap">
+        <div class="pane">
+          <div class="card">
+            <div id="homeContent">
+              <h2 id="welcomeTitle">Welcome</h2>
+              <p id="welcomeText">Pilih menu untuk mulai.</p>
+              <div id="serverStatusWrap" style="margin-top:12px"></div>
+            </div>
+
+            <div id="tanyaContent" style="display:none;margin-top:6px">
+              <h3>❓ Tanya Sejarah Indonesia</h3>
+              <textarea id="question" placeholder="Contoh: Kapan Indonesia merdeka?"></textarea>
+              <button class="btn" style="margin-top:8px" onclick="jawab()">Kirim Pertanyaan</button>
+              <div id="answerBox" class="card" style="margin-top:12px;display:none"></div>
+            </div>
+
+            <div id="profileContent" style="display:none;margin-top:6px">
+              <h3>👤 Profil</h3>
+              <p><b>Username:</b> <span id="profUser"></span></p>
+              <p><b>Email:</b> <span id="profEmail"></span></p>
+            </div>
+
+            <div id="settingsContent" style="display:none;margin-top:6px">
+              <h3>⚙️ Settings</h3>
+              <p>Demo: tidak ada pengaturan khusus.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="card" id="adminPanel" style="display:none">
+            <h3>🛠 Admin - Data Pengguna</h3>
+            <p style="margin:6px 0 12px;font-size:13px;color:#444">Admin dapat melihat semua akun yang tersimpan (demo).</p>
+            <div id="usersTableWrap"></div>
+          </div>
+
+          <div class="card" id="infoPanel" style="margin-top:12px">
+            <h3>Info</h3>
+            <p style="margin:6px 0;color:#333">Website ini adalah demo. Untuk produksi, jangan simpan password dalam bentuk teks jelas.</p>
+            <p style="margin:6px 0"><b>Instruksi deploy:</b> Gunakan GitHub Pages untuk publikasi cepat.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>© Demo Portal Sejarah — siap untuk di-deploy ke GitHub Pages</footer>
+  </div>
+
+<script>
+  // Simple client-side "server" simulation using localStorage
+  const LS_USERS_KEY = "ps_users_v1";
+  const LS_LOGS_KEY = "ps_logs_v1";
+
+  let users = JSON.parse(localStorage.getItem(LS_USERS_KEY)) || [];
+  let logs = JSON.parse(localStorage.getItem(LS_LOGS_KEY)) || [];
+  // Admin credentials are set here (kept secret in UI)
+  const adminAccount = { username:"@admin", email:"admin@portal.com", password:"#admin2010*", role:"admin" };
+
+  function persist() {
+    localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
+    localStorage.setItem(LS_LOGS_KEY, JSON.stringify(logs));
+  }
+
+  function signUp() {
+    const u = document.getElementById("newUsername").value.trim();
+    const e = document.getElementById("newEmail").value.trim();
+    const p = document.getElementById("newPassword").value;
+    if(!u||!e||!p){ alert("Mohon isi semua kolom!"); return; }
+    if(users.find(x=>x.username===u||x.email===e)){ alert("Username atau email sudah terpakai"); return; }
+    users.push({username:u,email:e,password:p,role:"member",createdAt:new Date().toISOString()});
+    persist();
+    alert("Akun berhasil dibuat! Silakan login.");
+    document.getElementById("newUsername").value="";
+    document.getElementById("newEmail").value="";
+    document.getElementById("newPassword").value="";
+  }
+
+  let currentUser = null;
+
+  function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    // admin check (credentials not shown in UI)
+    if(username===adminAccount.username && password===adminAccount.password){
+      currentUser = {username:adminAccount.username,email:adminAccount.email,role:"admin"};
+      logs.push({username:currentUser.username,email:currentUser.email,at:new Date().toISOString()});
+      persist();
+      openMainPage("admin");
+      return;
+    }
+    const user = users.find(u=>(u.username===username||u.email===username)&&u.password===password);
+    if(user){
+      currentUser = user;
+      logs.push({username:user.username,email:user.email,at:new Date().toISOString()});
+      persist();
+      openMainPage("member");
+    } else {
+      alert("Username atau password salah.");
+    }
+  }
+
+  function openMainPage(role){
+    document.getElementById("authArea").style.display="none";
+    document.getElementById("main-page").style.display="block";
+    document.getElementById("portalTitle").innerText = role==="admin" ? "🛠 Admin Portal" : "🌐 Portal Sejarah";
+    showContent("home");
+    renderServerStatus();
+    if(role==="admin") showAdminPanel();
+    else document.getElementById("adminPanel").style.display="none";
+  }
+
+  function logout(){
+    currentUser = null;
+    document.getElementById("authArea").style.display="";
+    document.getElementById("main-page").style.display="none";
+    document.getElementById("username").value="";
+    document.getElementById("password").value="";
+  }
+
+  function showContent(page){
+    document.getElementById("homeContent").style.display="none";
+    document.getElementById("tanyaContent").style.display="none";
+    document.getElementById("profileContent").style.display="none";
+    document.getElementById("settingsContent").style.display="none";
+    if(page==="home"){
+      document.getElementById("homeContent").style.display="";
+      document.getElementById("welcomeTitle").innerText = currentUser ? ("Halo, " + currentUser.username) : "Welcome";
+      document.getElementById("welcomeText").innerText = currentUser ? "Ini adalah dashboard utama." : "Silakan login atau daftar.";
+      renderServerStatus();
+      if(currentUser && currentUser.role==="admin") showAdminPanel();
+    }
+    if(page==="tanya") document.getElementById("tanyaContent").style.display="";
+    if(page==="profile"){
+      document.getElementById("profileContent").style.display="";
+      document.getElementById("profUser").innerText = currentUser.username;
+      document.getElementById("profEmail").innerText = currentUser.email;
+    }
+    if(page==="settings") document.getElementById("settingsContent").style.display="";
+  }
+
+  function renderServerStatus(){
+    // Simulate server ping and show status
+    const wrap = document.getElementById("serverStatusWrap");
+    wrap.innerHTML = "";
+    const online = true; // change to false to simulate offline
+    const div = document.createElement("div");
+    div.className = "server-status";
+    const dot = document.createElement("span");
+    dot.className = "status-dot " + (online ? "status-online" : "status-offline");
+    div.appendChild(dot);
+    const t = document.createElement("span");
+    t.innerText = online ? "Terhubung ke server" : "Server offline";
+    div.appendChild(t);
+    wrap.appendChild(div);
+  }
+
+  function showAdminPanel(){
+    const wrap = document.getElementById("usersTableWrap");
+    document.getElementById("adminPanel").style.display="";
+    const all = users.slice(); // only show registered members, do not include admin account
+    if(all.length===0){ wrap.innerHTML="<p>Tidak ada user terdaftar.</p>"; return; }
+    let html = "<table><tr><th>Username</th><th>Email</th><th>Password</th><th>Dibuat</th></tr>";
+    html += all.map(u=>`<tr><td>${u.username}</td><td>${u.email}</td><td>${u.password}</td><td>${u.createdAt||'-'}</td></tr>`).join("");
+    html += "</table>";
+    wrap.innerHTML = html;
+  }
+
+  function jawab(){
+    const q = document.getElementById("question").value.trim().toLowerCase();
+    const box = document.getElementById("answerBox");
+    let ans = "";
+    if(q.includes("kapan indonesia merdeka")) ans = "Indonesia merdeka pada 17 Agustus 1945.";
+    else if(q.includes("siapa proklamator")) ans = "Proklamator Indonesia adalah Soekarno dan Mohammad Hatta.";
+    else if(q.includes("dimana teks proklamasi dibacakan")) ans = "Teks proklamasi dibacakan di Jalan Pegangsaan Timur No. 56, Jakarta.";
+    else if(q.includes("siapa presiden pertama")) ans = "Presiden pertama Indonesia adalah Ir. Soekarno.";
+    else ans = "Maaf, saya belum tahu jawaban untuk pertanyaan itu 😅.";
+    box.style.display="";
+    box.innerHTML = "<strong>Jawaban:</strong><br>" + ans;
+  }
+
+  // initialize with demo user if none
+  if(users.length===0){
+    users.push({username:"demo",email:"demo@example.com",password:"demo123",role:"member",createdAt:new Date().toISOString()});
+    persist();
+  }
+</script>
+</body>
+</html>
